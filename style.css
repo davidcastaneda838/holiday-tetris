@@ -1,0 +1,591 @@
+/* ============================================================
+    HOLIDAY TETRIS — christmas theme
+    ============================================================ */
+:root {
+  --bg:        #06121c;
+  --night:     #0b1e2c;
+  --red:       #e8424f;
+  --holired:   #c9184a;
+  --green:     #2bb673;
+  --pine:      #0f5132;
+  --gold:      #ffd166;
+  --ice:       #a8d8ea;
+  --snow:      #f4f9ff;
+  --candy:     #ff5d8f;
+  --amber:     #ff9f45;
+  --panel:     rgba(11, 28, 40, .82);
+  --ink:       #eaf2f7;
+  --dim:       #7f95a6;
+  --line:      rgba(168, 216, 234, .30);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Courier Prime", "Courier New", monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   BACKDROP — winter night: moon, stars, hills, falling snow
+   ============================================================ */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: linear-gradient(#040b14 0%, #071624 35%, #0b2436 58%, #103048 76%, #16394f 86%, #1c4257 100%);
+}
+
+/* twinkling star field */
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 60px 40px, rgba(255,255,255,.85), transparent 0),
+    radial-gradient(1.5px 1.5px at 190px 90px, rgba(255,255,255,.6), transparent 0),
+    radial-gradient(2px 2px at 320px 30px, rgba(255,240,200,.8), transparent 0),
+    radial-gradient(1.5px 1.5px at 430px 140px, rgba(255,255,255,.5), transparent 0),
+    radial-gradient(1.5px 1.5px at 120px 200px, rgba(255,255,255,.45), transparent 0),
+    radial-gradient(2px 2px at 520px 70px, rgba(255,255,255,.65), transparent 0);
+  background-size: 580px 260px;
+  background-repeat: repeat;
+  animation: twinkle 5s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: .75; }
+  50%      { opacity: 1; }
+}
+
+/* full winter moon */
+.moon {
+  position: absolute;
+  top: 8%;
+  right: 12%;
+  width: min(150px, 19vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #fffdf3 0%, #f7edd4 52%, #dccfae 100%);
+  box-shadow:
+    0 0 40px 10px rgba(255, 240, 205, .35),
+    0 0 130px 45px rgba(255, 215, 145, .16);
+  animation: moonGlow 9s ease-in-out infinite;
+}
+.moon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(14% 14% at 30% 62%, rgba(120, 105, 70, .16), transparent 0),
+    radial-gradient(10% 10% at 62% 40%, rgba(120, 105, 70, .14), transparent 0),
+    radial-gradient(8% 8% at 48% 74%, rgba(120, 105, 70, .12), transparent 0);
+}
+@keyframes moonGlow {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.1); }
+}
+
+/* snow-covered hills + drift line */
+.hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background:
+    radial-gradient(58% 96% at 18% 100%, rgba(244, 249, 255, .14), transparent 70%),
+    radial-gradient(46% 84% at 55% 100%, rgba(244, 249, 255, .11), transparent 70%),
+    radial-gradient(66% 74% at 96% 100%, rgba(244, 249, 255, .08), transparent 70%);
+}
+.hills::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--snow) 22%, var(--ice) 50%, var(--snow) 78%, transparent 100%);
+  filter: blur(1px);
+  box-shadow: 0 0 22px 3px rgba(244, 249, 255, .35);
+}
+
+/* three parallax layers of falling snow (pure CSS, never touches the canvas) */
+.snow,
+.snow::before,
+.snow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+.snow {
+  background-image:
+    radial-gradient(3px 3px at 24px 36px, rgba(255, 255, 255, .95), transparent 0),
+    radial-gradient(2.5px 2.5px at 128px 140px, rgba(255, 255, 255, .8), transparent 0),
+    radial-gradient(2px 2px at 214px 74px, rgba(255, 255, 255, .85), transparent 0),
+    radial-gradient(3.5px 3.5px at 300px 196px, rgba(255, 255, 255, .7), transparent 0);
+  background-size: 340px 300px;
+  animation: snowFallA 11s linear infinite;
+}
+.snow::before {
+  background-image:
+    radial-gradient(2px 2px at 60px 20px, rgba(255, 255, 255, .6), transparent 0),
+    radial-gradient(2.5px 2.5px at 180px 120px, rgba(255, 255, 255, .5), transparent 0),
+    radial-gradient(1.5px 1.5px at 250px 240px, rgba(255, 255, 255, .55), transparent 0);
+  background-size: 300px 260px;
+  animation: snowFallB 19s linear infinite;
+}
+.snow::after {
+  background-image:
+    radial-gradient(4px 4px at 100px 80px, rgba(255, 255, 255, .35), transparent 0),
+    radial-gradient(5px 5px at 260px 210px, rgba(255, 255, 255, .28), transparent 0);
+  background-size: 420px 360px;
+  animation: snowFallC 7s linear infinite;
+}
+/* each distance is a whole number of tiles, so the loop never seams */
+@keyframes snowFallA { to { background-position: 0 1800px; } }
+@keyframes snowFallB { to { background-position: 150px 1820px; } }
+@keyframes snowFallC { to { background-position: -210px 2160px; } }
+
+/* soft frost grain over everything */
+.frost {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .022) 0 2px, transparent 2px 6px);
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(2, 8, 14, .62) 100%);
+}
+
+/* ============================================================
+   CABINET — panels + playfield
+   ============================================================ */
+.cabinet {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 18px;
+  padding: 28px;
+  align-items: flex-start;
+}
+
+.panel {
+  width: 188px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.box {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 0 14px rgba(168, 216, 234, .10), inset 0 0 26px rgba(168, 216, 234, .04);
+  position: relative;
+}
+/* candy-cane garland along the top edge of every panel */
+.box::before {
+  content: "";
+  position: absolute;
+  top: -1px; left: 14px; right: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg,
+    var(--red) 0 8px, var(--gold) 8px 16px, var(--green) 16px 24px);
+  opacity: .55;
+}
+
+.box h2 {
+  font-family: "Mountains of Christmas", "Segoe Script", cursive;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .18em;
+  color: var(--gold);
+  text-shadow: 0 0 8px rgba(255, 209, 102, .55);
+  margin-bottom: 8px;
+}
+
+.value {
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-weight: 700;
+  font-size: 21px;
+  color: var(--snow);
+  text-shadow: 0 0 10px rgba(168, 216, 234, .45);
+}
+#comboVal.hot { color: var(--gold); text-shadow: 0 0 12px var(--gold); animation: comboPulse .35s ease-out; }
+@keyframes comboPulse { from { transform: scale(1.5); } to { transform: scale(1); } }
+
+.row2 { display: flex; gap: 10px; }
+.row2 .box { flex: 1; }
+.row2 .value { font-size: 18px; }
+
+/* controls list */
+.keys ul { list-style: none; font-size: 12px; }
+.keys li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  color: var(--dim);
+}
+.keys li > span:first-child { color: var(--ink); opacity: .8; }
+
+kbd {
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 11px;
+  color: var(--snow);
+  background: rgba(168, 216, 234, .10);
+  border: 1px solid rgba(168, 216, 234, .35);
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-left: 2px;
+}
+
+.soundbox {
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: .15em;
+  color: var(--dim);
+  padding: 8px;
+  cursor: pointer;
+  border: 1px dashed rgba(168, 216, 234, .25);
+  border-radius: 8px;
+  user-select: none;
+}
+.soundbox:hover { color: var(--ice); border-color: rgba(168, 216, 234, .5); }
+.soundbox.muted { color: var(--red); border-color: rgba(232, 66, 79, .45); }
+
+/* ============================================================
+   STAGE — playfield & overlays
+   ============================================================ */
+.stage {
+  position: relative;
+  border: 2px solid rgba(168, 216, 234, .5);
+  border-radius: 8px;
+  background: rgba(7, 20, 30, .92);
+  box-shadow:
+    0 0 32px rgba(168, 216, 234, .18),
+    inset 0 0 44px rgba(0, 0, 0, .65);
+}
+.stage canvas { display: block; }
+
+.stage.danger {
+  border-color: rgba(232, 66, 79, .75);
+  box-shadow: 0 0 34px rgba(232, 66, 79, .32), inset 0 0 44px rgba(0, 0, 0, .65);
+  animation: dangerPulse 1s ease-in-out infinite;
+}
+@keyframes dangerPulse {
+  0%, 100% { box-shadow: 0 0 24px rgba(232, 66, 79, .22), inset 0 0 44px rgba(0, 0, 0, .65); }
+  50%      { box-shadow: 0 0 44px rgba(232, 66, 79, .5), inset 0 0 44px rgba(0, 0, 0, .65); }
+}
+
+.stage.shake { animation: shake .16s ease-out; }
+@keyframes shake {
+  0%   { transform: translateY(0); }
+  35%  { transform: translateY(5px); }
+  70%  { transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+
+/* big-clear celebration: a warm sparkle instead of the old digital glitch */
+.stage.glitch { animation: glitch .38s ease-out; }
+@keyframes glitch {
+  0%   { transform: none; filter: none; }
+  18%  { transform: translateY(-3px); filter: brightness(1.5) saturate(1.15); }
+  36%  { transform: translateY(2px);  filter: brightness(1.15); }
+  55%  { transform: none; filter: brightness(1.6) drop-shadow(0 0 14px rgba(255, 209, 102, .85)); }
+  75%  { filter: brightness(1.25) drop-shadow(0 0 8px rgba(244, 249, 255, .6)); }
+  100% { transform: none; filter: none; }
+}
+
+/* ---------- overlays ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  background: rgba(6, 18, 28, .86);
+  backdrop-filter: blur(5px);
+  border-radius: 6px;
+  padding: 20px;
+}
+.overlay.hidden { display: none; }
+
+.logo-kicker {
+  font-family: "Mountains of Christmas", "Segoe Script", cursive;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: .3em;
+  text-indent: .3em;
+  color: var(--red);
+  text-shadow: 0 0 12px rgba(232, 66, 79, .8);
+}
+
+.logo {
+  font-family: "Mountains of Christmas", "Segoe Script", cursive;
+  font-weight: 700;
+  font-size: 62px;
+  letter-spacing: .08em;
+  text-indent: .08em;
+  color: var(--snow);
+  text-shadow:
+    0 0 6px #ffffff,
+    0 0 20px var(--ice),
+    0 0 40px rgba(43, 182, 115, .75),
+    0 0 72px rgba(201, 24, 74, .6);
+  animation: garlandGlow 6s ease-in-out infinite;
+}
+@keyframes garlandGlow {
+  0%, 100% { text-shadow: 0 0 6px #fff, 0 0 20px var(--ice), 0 0 40px rgba(43, 182, 115, .75), 0 0 72px rgba(201, 24, 74, .6); }
+  33%      { text-shadow: 0 0 6px #fff, 0 0 22px var(--gold), 0 0 44px rgba(201, 24, 74, .8), 0 0 74px rgba(43, 182, 115, .55); }
+  66%      { text-shadow: 0 0 6px #fff, 0 0 20px rgba(43, 182, 115, .8), 0 0 42px var(--ice), 0 0 72px rgba(255, 209, 102, .6); }
+}
+
+.tagline { color: var(--dim); letter-spacing: .22em; font-size: 12px; }
+.hint { color: var(--dim); font-size: 12px; }
+
+.pause-title, .go-title {
+  font-family: "Mountains of Christmas", "Segoe Script", cursive;
+  font-weight: 700;
+  font-size: 40px;
+  letter-spacing: .12em;
+  text-indent: .12em;
+  color: var(--snow);
+  text-shadow: 0 0 10px var(--ice), 0 0 34px var(--ice);
+}
+.go-title {
+  color: #fff0f3;
+  text-shadow: 0 0 10px var(--red), 0 0 36px var(--holired);
+}
+
+.record {
+  font-family: "Mountains of Christmas", "Segoe Script", cursive;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: .12em;
+  color: var(--gold);
+  text-shadow: 0 0 14px var(--gold);
+  animation: comboPulse .5s ease-out;
+}
+.record.hidden { display: none; }
+
+/* game-over stats */
+.stats {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 5px 22px;
+  font-size: 14px;
+}
+.s-label { color: var(--dim); text-align: left; }
+.s-val {
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-weight: 700;
+  color: var(--snow);
+  text-shadow: 0 0 8px rgba(168, 216, 234, .5);
+  text-align: right;
+}
+
+.piecetable {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 260px;
+}
+.chip {
+  font-size: 12px;
+  color: var(--dim);
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+.chip b { font-family: "Courier Prime", "Courier New", monospace; font-weight: 700; }
+.chip span { color: var(--ink); }
+
+/* buttons — a wrapped gift box */
+.btn {
+  font-family: "Mountains of Christmas", "Segoe Script", cursive;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #fff6e8;
+  background: linear-gradient(180deg, rgba(201, 24, 74, .88), rgba(126, 14, 44, .88));
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 12px 30px;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(255, 209, 102, .28), inset 0 0 14px rgba(255, 255, 255, .08);
+  transition: transform .15s, box-shadow .15s, background .15s;
+}
+.btn:hover, .btn:focus-visible {
+  background: linear-gradient(180deg, rgba(232, 66, 79, .92), rgba(158, 18, 56, .92));
+  box-shadow: 0 0 28px rgba(255, 209, 102, .55), inset 0 0 20px rgba(255, 255, 255, .12);
+  transform: translateY(-2px);
+  outline: none;
+}
+.btn:active { transform: translateY(0); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 880px) {
+  .cabinet { flex-direction: column; align-items: center; }
+  .panel { width: 300px; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .panel .box { flex: 1 1 140px; }
+  .keys { display: none; }
+}
+@media (max-height: 760px) {
+  .cabinet { transform: scale(.86); transform-origin: center; }
+}
+@media (max-height: 640px) {
+  .cabinet { transform: scale(.72); transform-origin: center; }
+}
+
+/* ============================================================
+   MODE SELECT
+   ============================================================ */
+.mode-select {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.mode-btn {
+  font-family: "Mountains of Christmas", "Segoe Script", cursive;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--dim);
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 6px;
+  padding: 9px 12px;
+  cursor: pointer;
+  transition: color .15s, border-color .15s, box-shadow .15s;
+}
+.mode-btn:hover {
+  color: var(--ink);
+  border-color: rgba(168, 216, 234, .5);
+}
+.mode-btn.selected {
+  color: #f2fff7;
+  border-color: var(--green);
+  background: rgba(43, 182, 115, .14);
+  box-shadow: 0 0 14px rgba(43, 182, 115, .4), inset 0 0 10px rgba(43, 182, 115, .12);
+  text-shadow: 0 0 8px rgba(43, 182, 115, .8);
+}
+.mode-desc {
+  color: var(--dim);
+  font-size: 11px;
+  max-width: 250px;
+  line-height: 1.5;
+  min-height: 33px;
+}
+
+/* ============================================================
+   LEADERBOARD
+   ============================================================ */
+.rankings ol { list-style: none; font-size: 12px; }
+.rankings li {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 6px;
+  padding: 2px 0;
+  color: var(--dim);
+  align-items: baseline;
+}
+.rankings li b {
+  color: var(--ink);
+  font-weight: 400;
+  letter-spacing: .12em;
+}
+.rankings li .val {
+  color: var(--ice);
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: 11px;
+}
+.rankings li.new {
+  color: var(--gold);
+  text-shadow: 0 0 8px rgba(255, 209, 102, .6);
+  animation: comboPulse .5s ease-out;
+}
+.rankings li.new b,
+.rankings li.new .val { color: var(--gold); }
+.rankings li.empty {
+  display: block;
+  text-align: center;
+  padding: 10px 0;
+  letter-spacing: .2em;
+  color: var(--dim);
+}
+
+/* ============================================================
+   NAME ENTRY
+   ============================================================ */
+.nameentry {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.nameentry.hidden { display: none; }
+#nameInput {
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: .35em;
+  text-indent: .35em;
+  text-transform: uppercase;
+  text-align: center;
+  width: 150px;
+  color: var(--gold);
+  background: rgba(255, 209, 102, .06);
+  border: 1px solid rgba(255, 209, 102, .5);
+  border-radius: 6px;
+  padding: 6px 0;
+  outline: none;
+  text-shadow: 0 0 10px rgba(255, 209, 102, .7);
+}
+#nameInput:focus {
+  box-shadow: 0 0 18px rgba(255, 209, 102, .45);
+  background: rgba(255, 209, 102, .12);
+}
+#nameInput::placeholder {
+  color: rgba(255, 209, 102, .28);
+  text-shadow: none;
+}
+
+.btn.small { padding: 8px 20px; font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holiday Tetris</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== winter night backdrop ===== -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="moon"></div>
+    <div class="hills"></div>
+    <div class="snow"></div>
+  </div>
+  <div class="frost" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <main class="cabinet">
+
+    <!-- ===== left panel ===== -->
+    <aside class="panel">
+      <div class="box">
+        <h2>HOLD</h2>
+        <canvas id="holdCanvas"></canvas>
+      </div>
+      <div class="box">
+        <h2>BEST</h2>
+        <div class="value" id="bestVal">—</div>
+      </div>
+      <div class="box rankings">
+        <h2 id="rankTitle">TOP 10 — MARATHON</h2>
+        <ol id="rankList"></ol>
+      </div>
+      <div class="box keys">
+        <h2>CONTROLS</h2>
+        <ul>
+          <li><span>Move</span><span><kbd>←</kbd><kbd>→</kbd></span></li>
+          <li><span>Soft drop</span><span><kbd>↓</kbd></span></li>
+          <li><span>Rotate</span><span><kbd>↑</kbd>/<kbd>X</kbd></span></li>
+          <li><span>Rotate CCW</span><span><kbd>Z</kbd></span></li>
+          <li><span>Hard drop</span><span><kbd>Space</kbd></span></li>
+          <li><span>Hold</span><span><kbd>C</kbd></span></li>
+          <li><span>Pause</span><span><kbd>P</kbd>/<kbd>Esc</kbd></span></li>
+          <li><span>Sound</span><span><kbd>M</kbd></span></li>
+          <li><span>Mode (title)</span><span><kbd>←</kbd><kbd>→</kbd></span></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- ===== playfield ===== -->
+    <div class="stage" id="stage">
+      <canvas id="board"></canvas>
+
+      <div class="overlay" id="ovTitle">
+        <div class="logo-kicker">Holiday</div>
+        <h1 class="logo">TETRIS</h1>
+        <p class="tagline">❄ christmas edition ❄</p>
+        <div class="mode-select">
+          <button class="mode-btn" data-mode="marathon">Marathon</button>
+          <button class="mode-btn" data-mode="sprint">Sprint 40</button>
+          <button class="mode-btn" data-mode="ultra">Ultra</button>
+        </div>
+        <p class="mode-desc" id="modeDesc"></p>
+        <p class="hint"><kbd>←</kbd><kbd>→</kbd> to switch mode</p>
+        <button class="btn" id="btnStart">🎁 Start Game</button>
+        <p class="hint">or press <kbd>Enter</kbd></p>
+      </div>
+
+      <div class="overlay hidden" id="ovPause">
+        <h1 class="pause-title">PAUSED</h1>
+        <button class="btn" id="btnResume">Resume</button>
+        <p class="hint"><kbd>P</kbd> to resume</p>
+      </div>
+
+      <div class="overlay hidden" id="ovOver">
+        <h1 class="go-title" id="goTitle">GAME OVER</h1>
+        <p class="record hidden" id="recordMsg">★ NEW HIGH SCORE ★</p>
+        <div class="stats">
+          <span class="s-label" id="fScoreLabel">Score</span><span class="s-val" id="fScore">0</span>
+          <span class="s-label">High</span><span class="s-val" id="fHigh">0</span>
+          <span class="s-label">Lines</span><span class="s-val" id="fLines">0</span>
+          <span class="s-label">Level</span><span class="s-val" id="fLevel">1</span>
+          <span class="s-label">Time</span><span class="s-val" id="fTime">00:00</span>
+          <span class="s-label">Pieces</span><span class="s-val" id="fPieces">0</span>
+        </div>
+        <div class="piecetable" id="pieceCounts"></div>
+        <div class="nameentry hidden" id="nameEntry">
+          <p class="hint">TOP 10 — ENTER INITIALS</p>
+          <input id="nameInput" maxlength="3" autocomplete="off" spellcheck="false" placeholder="AAA">
+          <button class="btn small" id="btnSave">Save</button>
+        </div>
+        <button class="btn" id="btnAgain">Play Again</button>
+        <p class="hint"><kbd>Enter</kbd> to restart</p>
+      </div>
+    </div>
+
+    <!-- ===== right panel ===== -->
+    <aside class="panel">
+      <div class="box">
+        <h2>NEXT</h2>
+        <canvas id="nextCanvas"></canvas>
+      </div>
+      <div class="box">
+        <h2>SCORE</h2>
+        <div class="value" id="scoreVal">0</div>
+      </div>
+      <div class="row2">
+        <div class="box"><h2>LEVEL</h2><div class="value" id="levelVal">1</div></div>
+        <div class="box"><h2>LINES</h2><div class="value" id="linesVal">0</div></div>
+      </div>
+      <div class="box">
+        <h2>COMBO</h2>
+        <div class="value" id="comboVal">—</div>
+      </div>
+      <div class="box">
+        <h2 id="timeLabel">TIME</h2>
+        <div class="value" id="timeVal">00:00</div>
+      </div>
+      <div class="soundbox" id="soundBox">[M] SOUND: ON</div>
+    </aside>
+
+  </main>
+
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
